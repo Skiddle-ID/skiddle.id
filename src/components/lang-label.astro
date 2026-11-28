@@ -1,0 +1,14 @@
+---
+/* A post's language, as a small code next to its title, for posts that aren't in English */
+import { DEFAULT_LANG, languageName } from '~/lib/posts';
+
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+---
+{lang !== DEFAULT_LANG && (
+  <span class="ml-2 inline-block border rounded-sm px-1 text-[10px] leading-4 uppercase text-[var(--color-muted)] align-middle" title={`In ${languageName(lang)}`} lang="en">
+    <span aria-hidden="true">{lang}</span><span class="sr-only">(in {languageName(lang)})</span>
+  </span>
+)}
