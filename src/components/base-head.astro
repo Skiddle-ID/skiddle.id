@@ -85,6 +85,8 @@ const absOgImage = /^https?:\/\//i.test(ogImage) ? ogImage : new URL(ogImage, si
      record. See src/lib/standard-site.mjs. -->
 <link rel="site.standard.publication" href={PUBLICATION_URI} />
 {atDocument && <link rel="site.standard.document" href={atDocument} />}
+<!-- A post's text as Markdown, for AI agents (src/pages/posts/[slug].md.ts) -->
+{atDocument && <link rel="alternate" type="text/markdown" href={canonical.replace(/\/$/, '.md')} />}
 
 <!-- Open Graph -->
 <meta property="og:type" content={type} />
