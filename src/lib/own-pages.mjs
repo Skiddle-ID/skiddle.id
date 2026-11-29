@@ -28,6 +28,7 @@ export const RESERVED_KEYS = new Set([
   'changelog',
   'index',
   'listening',
+  'mcp',
   'media',
   'notes',
   'now',

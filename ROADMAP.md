@@ -217,6 +217,7 @@ Moved out of v4 on 2026-11-17, so v4 is only about moving to AT Protocol.
 
 - [x] /changelog from the GitHub releases ([#208](https://github.com/Skiddle-ID/skiddle.id/pull/208))
 - [x] Writing under CC BY 4.0 instead of all rights reserved: use it for anything, AI training included, with credit ([#214](https://github.com/Skiddle-ID/skiddle.id/pull/214))
+- [x] For AI agents: every post as Markdown (/posts/<slug>.md), /llms.txt, and a read-only MCP server at /mcp
 - [ ] METAR card, `/metar.svg?station=…`: live airport weather (needs your home airport's ICAO code)
 - [ ] Maybe: a newsletter (RSS to email; needs an account with an email service)
 
