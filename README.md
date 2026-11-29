@@ -196,7 +196,7 @@ The writing is CC BY 4.0, so the site makes it easy for AI assistants to read an
 
 - **Posts as Markdown:** every post is also at its address with `.md`, e.g. [/posts/lab-notes-4.md](https://skiddle.id/posts/lab-notes-4.md) ([src/pages/posts/[slug].md.ts](src/pages/posts/[slug].md.ts)), linked from the post's page with `rel="alternate"`. Images point at `/media/<cid>`, links are absolute, and it starts with how to credit the post.
 - **[/llms.txt](https://skiddle.id/llms.txt)** ([llmstxt.org](https://llmstxt.org)): the site for language models, listing every post's Markdown copy, the series and the pages.
-- **An MCP server at `https://skiddle.id/mcp`** ([src/lib/mcp.mjs](src/lib/mcp.mjs), [src/lib/mcp-tools.mjs](src/lib/mcp-tools.mjs)): Streamable HTTP, read-only, no sign-in. Its tools are `search_posts`, `list_posts`, `get_post`, `list_series` and `get_now` (status, the Now list and what's coming up on the timeline). To add it to Claude Code:
+- **An MCP server at `https://skiddle.id/mcp`** ([src/lib/mcp.mjs](src/lib/mcp.mjs), [src/lib/mcp-tools.mjs](src/lib/mcp-tools.mjs)): Streamable HTTP, read-only, no sign-in. Its tools are `search_posts`, `list_posts`, `get_post`, `list_series` and `get_now` (the status and the Now list, with no location or trips). To add it to Claude Code:
 
   ```bash
   claude mcp add --transport http skiddle https://skiddle.id/mcp

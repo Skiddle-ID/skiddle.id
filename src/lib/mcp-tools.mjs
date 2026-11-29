@@ -11,12 +11,11 @@ import { plainText } from './plain-text.mjs';
 /**
  * @typedef {import('./agent-text.mjs').AgentPost} AgentPost
  * @typedef {{ name: string, slug: string, description?: string, status: string, parts: { part: number, slug: string, title: string }[], planned: { part: number, title: string }[] }} AgentSeries
- * @typedef {{ kind: string, startsOn: string, endsOn: string, title?: string, city?: string, place?: string, note?: string, startTime?: string, timeZone: string }} AgentEvent
  * @typedef {{
- *   status: { label: string, city: string, timeZone: string, emoji?: string, updatedAt?: string },
+ *   status: { label: string, emoji?: string, updatedAt?: string },
  *   now: { intro?: string, items: string[], updatedAt: string } | null,
- *   upcoming: AgentEvent[],
- * }} AgentNow
+ * }} AgentNow What get_now tells: no location and no timeline, whose trips name places, so an agent
+ *   can't say where Jeff is or will be
  * @typedef {{ posts: () => Promise<AgentPost[]>, series: () => Promise<AgentSeries[]>, now: () => Promise<AgentNow> }} Source
  */
 
@@ -175,17 +174,15 @@ export function siteTools(source, site) {
     {
       name: 'get_now',
       title: 'What Jeff is doing now',
-      description: "Says what Jeff is doing now: his status and where he is, his Now list (skiddle.id/now/) and what's coming up on his timeline.",
+      description: "Says what Jeff is doing now: his status and his Now list (skiddle.id/now/).",
       inputSchema: { type: 'object', properties: {} },
       async run() {
-        const { status, now, upcoming } = await source.now();
-        const when = (/** @type {AgentEvent} */ e) => (e.endsOn > e.startsOn ? `${e.startsOn} to ${e.endsOn}` : `${e.startsOn}${e.startTime ? ` ${e.startTime} (${e.timeZone})` : ''}`);
+        const { status, now } = await source.now();
         const md = (/** @type {string} */ text) => portableMarkdown(text, [], site);
         return [
           '## Status',
           [
             `- ${status.emoji ? `${status.emoji} ` : ''}${status.label}`,
-            `- Where: ${status.city} (time zone ${status.timeZone})`,
             status.updatedAt ? `- Set: ${status.updatedAt.slice(0, 10)}` : '',
           ]
             .filter(Boolean)
@@ -194,10 +191,6 @@ export function siteTools(source, site) {
           now
             ? [now.intro ? md(now.intro) : '', now.items.map((i) => `- ${md(i)}`).join('\n'), `Updated ${now.updatedAt.slice(0, 10)}: ${new URL('/now/', site)}`].filter(Boolean).join('\n\n')
             : 'No Now list yet.',
-          '## Coming up',
-          upcoming.length
-            ? upcoming.map((e) => `- ${when(e)}: ${e.title ?? e.kind}${e.place ? `, ${e.place}` : ''}${e.city ? `, ${e.city}` : ''}${e.note ? ` (${e.note})` : ''}`).join('\n')
-            : 'Nothing on the timeline.',
         ].join('\n\n');
       },
     },
