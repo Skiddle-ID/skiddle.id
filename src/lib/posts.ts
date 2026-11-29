@@ -32,6 +32,15 @@ export interface Post {
 
 export const postUrl = (p: Post) => `/posts/${p.id}/`;
 
+/** Posts are in English unless their record says otherwise (id.skiddle.post's `lang`) */
+export const DEFAULT_LANG = 'en';
+const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
+/** A language code's name in English, e.g. 'id' -> 'Indonesian' */
+export const languageName = (lang: string) => languageNames.of(lang) ?? lang;
+/** Open Graph's locale for a language, e.g. 'id' -> 'id_ID' */
+const OG_LOCALES: Record<string, string> = { en: 'en_US', id: 'id_ID' };
+export const ogLocale = (lang: string) => OG_LOCALES[lang];
+
 export interface Series {
   name: string;
   /** Its record's key: the page is /series/<slug>/ (seriesUrl) and its place on /series/ is #<slug> */

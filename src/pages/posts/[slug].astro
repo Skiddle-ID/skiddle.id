@@ -17,7 +17,7 @@ import SeriesBar from '~/components/series-bar.astro';
 import SeriesParts from '~/components/series-parts.astro';
 import { categoryLabel } from '~/lib/categories.mjs';
 import { scriptJson } from '~/lib/script-json.mjs';
-import { categoryUrl, postUrl, readingMinutes, groupSeries, seriesFeedUrl, seriesUrl, SERIES_LIST_LIMIT, type Post } from '~/lib/posts';
+import { categoryUrl, DEFAULT_LANG, languageName, ogLocale, postUrl, readingMinutes, groupSeries, seriesFeedUrl, seriesUrl, SERIES_LIST_LIMIT, type Post } from '~/lib/posts';
 import { getCategories } from '~/lib/site-categories';
 import { getSiteMeta } from '~/lib/page-content';
 import { POSTS_CACHE, pdsData, sitePosts } from '~/lib/site-posts';
@@ -120,7 +120,7 @@ const jsonLd = {
 };
 ---
 
-<Shell title={`${entry.data.title} — Skiddle`} description={description} type="article" image={shareImage} atDocument={atDocument} keywords={entry.data.tags}>
+<Shell title={`${entry.data.title} — Skiddle`} description={description} type="article" image={shareImage} atDocument={atDocument} keywords={entry.data.tags} locale={ogLocale(entry.data.lang)}>
   <script type="application/ld+json" set:html={scriptJson(jsonLd)} />
 
   <!-- Wide screens: article plus a sticky "On this page" column, centred together -->
@@ -137,6 +137,7 @@ const jsonLd = {
         <FormattedDate date={entry.data.pubDate} />
         {entry.data.updatedDate && (<span>· updated <FormattedDate date={entry.data.updatedDate} /></span>)}
         <span>· {minutes} min read</span>
+        {entry.data.lang !== DEFAULT_LANG && <span>· in {languageName(entry.data.lang)}</span>}
         {entry.data.tags.length > 0 && <span>·</span>}
         {entry.data.tags.map((t) => (<a href={`/topics/tag/${t.toLowerCase()}/`} class="tag">#{t}</a>))}
       </p>

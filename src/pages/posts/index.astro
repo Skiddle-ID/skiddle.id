@@ -5,11 +5,16 @@ import Shell from '~/layouts/shell.astro';
 import PostList from '~/components/post-list.astro';
 import { LIST_PAGES } from '~/data/list-pages';
 import { POSTS_CACHE, sitePosts } from '~/lib/site-posts';
+import { DEFAULT_LANG, languageName } from '~/lib/posts';
 
 const { posts } = await sitePosts();
 Astro.cache.set(POSTS_CACHE);
 const tagCount = new Map<string, number>();
 for (const p of posts) for (const t of p.data.tags) tagCount.set(t.toLowerCase(), (tagCount.get(t.toLowerCase()) || 0) + 1);
+// The filter by language, shown once there are posts in more than one: English first, then by count
+const langCount = new Map<string, number>();
+for (const p of posts) langCount.set(p.data.lang, (langCount.get(p.data.lang) || 0) + 1);
+const langs = [...langCount.entries()].sort((a, b) => Number(b[0] === DEFAULT_LANG) - Number(a[0] === DEFAULT_LANG) || b[1] - a[1]);
 const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 ---
 
@@ -22,6 +27,14 @@ const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCo
       <input id="postsSearch" type="search" name="q" placeholder="search titles, tags, text…" autocomplete="off"
         class="flex-1 h-9 bg-transparent border rounded-md px-3 text-sm placeholder:text-[var(--color-muted)] focus:outline-none focus:border-[var(--color-primary)]" />
     </form>
+    {langs.length > 1 && (
+      <nav aria-label="Language" class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm" id="postsLangs">
+        <a href="/posts/" data-lang="" aria-current="true" class="tag aria-[current=true]:text-[var(--color-primary)] aria-[current=true]:underline underline-offset-4">all {posts.length}</a>
+        {langs.map(([l, n]) => (
+          <a href={`/posts/?lang=${l}`} data-lang={l} data-name={languageName(l)} class="tag aria-[current=true]:text-[var(--color-primary)] aria-[current=true]:underline underline-offset-4">{languageName(l).toLowerCase()} {n}</a>
+        ))}
+      </nav>
+    )}
     <p id="postsSummary" class="text-xs text-[var(--color-muted)] mt-2" aria-live="polite">{posts.length} posts</p>
 
     <div class="mt-2">
@@ -40,36 +53,57 @@ const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCo
 </Shell>
 
 <script>
-  // Static page, so search runs in the browser (works for ?q= links from the command bar too).
+  // Static page, so search and the language filter run in the browser (?q= links from the command
+  // bar and ?lang= links work too).
   const input = document.getElementById('postsSearch') as HTMLInputElement | null;
   const items = Array.from(document.querySelectorAll<HTMLElement>('.post-item'));
   const summary = document.getElementById('postsSummary');
   const empty = document.getElementById('postsEmpty');
-  const total = items.length;
+  const langLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('#postsLangs a'));
+  const params = new URLSearchParams(location.search);
+  // A language no post is in shows every post
+  let lang = langLinks.some((a) => a.dataset.lang && a.dataset.lang === params.get('lang')) ? params.get('lang')! : '';
+  let query = params.get('q') || '';
 
-  function apply(q: string) {
-    const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  function apply() {
+    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let total = 0;
     let shown = 0;
     for (const el of items) {
-      const hay = el.dataset.search || '';
-      const ok = terms.every((t) => hay.includes(t));
+      const inLang = !lang || el.dataset.lang === lang;
+      const ok = inLang && terms.every((t) => (el.dataset.search || '').includes(t));
       el.hidden = !ok;
+      if (inLang) total++;
       if (ok) shown++;
     }
-    if (summary) summary.textContent = terms.length ? `${shown} of ${total} posts match “${q.trim()}”` : `${total} posts`;
+    for (const a of langLinks) {
+      if (a.dataset.lang === lang) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+    const name = langLinks.find((a) => a.dataset.lang === lang)?.dataset.name;
+    const noun = `post${total === 1 ? '' : 's'}${name ? ` in ${name}` : ''}`;
+    if (summary) summary.textContent = terms.length ? `${shown} of ${total} ${noun} match “${query.trim()}”` : `${total} ${noun}`;
     empty?.classList.toggle('hidden', shown > 0);
+    const url = new URL(location.href);
+    if (query.trim()) url.searchParams.set('q', query.trim()); else url.searchParams.delete('q');
+    if (lang) url.searchParams.set('lang', lang); else url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
   }
 
-  const initial = new URLSearchParams(location.search).get('q') || '';
   if (input) {
-    input.value = initial;
+    input.value = query;
     input.addEventListener('input', () => {
-      apply(input.value);
-      const url = new URL(location.href);
-      if (input.value.trim()) url.searchParams.set('q', input.value.trim()); else url.searchParams.delete('q');
-      history.replaceState(null, '', url);
+      query = input.value;
+      apply();
+    });
+  }
+  for (const a of langLinks) {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      lang = a.dataset.lang || '';
+      apply();
     });
   }
   document.getElementById('postsSearchForm')?.addEventListener('submit', (e) => e.preventDefault());
-  apply(initial);
+  apply();
 </script>

@@ -14,6 +14,8 @@ interface Props {
   feed?: { title: string; href: string };
   /** The page's keywords, then the site's (src/lib/site-meta.mjs) */
   keywords?: string[];
+  /** Open Graph's locale for the page's content: en_US unless the page says otherwise */
+  locale?: string;
   /** Ask search engines not to list it */
   noindex?: boolean;
   /** From the site's metadata (id.skiddle.site) */
@@ -37,6 +39,7 @@ const {
   atDocument,
   feed,
   keywords = [],
+  locale = 'en_US',
   noindex = false,
   siteName = 'Skiddle',
   author = 'Laurensius Jeffrey (Skiddle)',
@@ -87,6 +90,7 @@ const absOgImage = /^https?:\/\//i.test(ogImage) ? ogImage : new URL(ogImage, si
 <meta property="og:type" content={type} />
 <meta property="og:url" content={canonical} />
 <meta property="og:site_name" content={siteName} />
+<meta property="og:locale" content={locale} />
 <meta property="og:title" content={ogTitle} />
 <meta property="og:description" content={ogDesc} />
 <meta property="og:image" content={absOgImage} />

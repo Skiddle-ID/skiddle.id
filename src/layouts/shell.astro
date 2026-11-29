@@ -24,9 +24,11 @@ interface Props {
   feed?: { title: string; href: string };
   /** The page's own keywords (a post's tags), before the site's */
   keywords?: string[];
+  /** Open Graph's locale for the page's content, e.g. 'id_ID' for a post in Indonesian */
+  locale?: string;
 }
 
-const { image, type = 'website', atDocument, feed } = Astro.props;
+const { image, type = 'website', atDocument, feed, locale } = Astro.props;
 // The site's metadata (id.skiddle.site, src/lib/site-meta.mjs): its name, description, keywords and
 // author, and this page's own entry, which wins over what the page says
 const [siteMeta, theme] = await Promise.all([getSiteMeta(), getSiteTheme()]);
@@ -110,6 +112,7 @@ const jsonLd = {
       atDocument={atDocument}
       feed={feed}
       keywords={keywords}
+      locale={locale}
       noindex={noindex}
       siteName={siteMeta.name}
       author={[author.name, author.alternateName && `(${author.alternateName})`].filter(Boolean).join(' ')}

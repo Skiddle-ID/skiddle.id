@@ -219,7 +219,8 @@ Moved out of v4 on 2026-11-17, so v4 is only about moving to AT Protocol.
 - [ ] New home page, in the chosen design
 - [ ] Shorter menu: writing, about, work, uses (works, projects and services become "work")
 - [ ] Post page to match: description as the intro, figures with captions
-- [ ] Indonesian posts: a language label, a filter and hreflang
+- [x] Indonesian posts: a language label in the lists and on the post, a language filter on /posts/, and the post's Open Graph locale ([#212](https://github.com/Skiddle-ID/skiddle.id/pull/212))
+- [ ] hreflang, once a post has a translation: hreflang links a page to its versions in other languages, so it does nothing for a post with none. Needs a field in `id.skiddle.post` that names the other version
 
 ### Later
 
