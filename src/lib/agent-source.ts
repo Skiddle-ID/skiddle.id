@@ -7,11 +7,10 @@ import type { AgentPost } from '~/lib/agent-text.mjs';
 import { getStatus } from '~/lib/at-status';
 import { categoryLabel } from '~/lib/categories.mjs';
 import type { AgentSeries, Source } from '~/lib/mcp-tools.mjs';
-import { getEvents, getNow } from '~/lib/page-content';
+import { getNow } from '~/lib/page-content';
 import { groupSeries, seriesStatus } from '~/lib/posts';
 import { getCategories } from '~/lib/site-categories';
 import { pdsData, sitePosts, type SitePosts } from '~/lib/site-posts';
-import { todayIn, upcoming } from '~/lib/timeline.mjs';
 
 export interface AgentSite {
   posts: AgentPost[];
@@ -56,11 +55,11 @@ export function agentSource(): Source {
     posts: async () => (await read()).posts,
     series: async () => (await read()).series,
     now: async () => {
-      const [status, now, events] = await Promise.all([getStatus(), getNow(), getEvents().catch(() => [])]);
+      const [status, now] = await Promise.all([getStatus(), getNow()]);
       return {
-        status: { label: status.label, city: status.city, timeZone: status.timeZone, emoji: status.emoji, updatedAt: status.updatedAt },
+        // No city or time zone: get_now doesn't say where Jeff is (AgentNow)
+        status: { label: status.label, emoji: status.emoji, updatedAt: status.updatedAt },
         now,
-        upcoming: upcoming(events, todayIn()),
       };
     },
   };

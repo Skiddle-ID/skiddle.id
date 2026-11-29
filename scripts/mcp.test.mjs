@@ -157,10 +157,11 @@ describe('the tools', () => {
     assert.match(series, /4\. \[Lab Notes #4\]/);
     assert.match(series, /5\. SBrain \(planned\)/);
     const now = (await call('get_now', {})).content[0].text;
-    assert.match(now, /- ☕ open to consulting\n- Where: Bangkok \(time zone Asia\/Bangkok\)/);
+    assert.match(now, /^## Status\n\n- ☕ open to consulting\n\n## Now/);
     assert.match(now, /\[how\]\(https:\/\/skiddle\.id\/topics\/tag\/aviation\/\)/);
     assert.match(now, /- Writing Lab Notes/);
-    assert.match(now, /- 2026-12-10 to 2026-12-12: trip, Singapore/);
+    // Never where Jeff is or will be, even when the source has it
+    assert.doesNotMatch(now, /Bangkok|Singapore|Coming up/);
   });
 
   it('finds the slug in any form of a post’s address', () => {
