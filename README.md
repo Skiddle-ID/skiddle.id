@@ -193,8 +193,8 @@ The classic small web badge, for other sites to link here. It's rendered at buil
 ## License
 
 - **Code:** MIT, see [LICENSE](LICENSE). Learn from it, reuse it.
-- **Writing and images** (posts, drafts, post images, photos, and the pages' text, in Jeff's AT Protocol repo and on the site): © Laurensius Jeffrey, all rights reserved, see [LICENSE-CONTENT.md](LICENSE-CONTENT.md). Quoting short excerpts with a link is fine; ask before republishing.
-- **No AI training** on the writing. The site says so in [robots.txt](src/pages/robots.txt.ts) (a Content-Signal line, plus AI training crawlers turned away), in a `tdm-reservation` tag on every page, and in the RSS feed's copyright line. These are requests that well-behaved crawlers follow, not locks. Cloudflare's AI bot blocking (dashboard → AI Crawl Control) can enforce it at the edge.
+- **Writing and images** (posts, post images, the media library and the pages' text, in Jeff's AT Protocol repo and on the site): © Laurensius Jeffrey, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see [LICENSE-CONTENT.md](LICENSE-CONTENT.md). Use it for anything, AI training included, as long as you credit Laurensius Jeffrey (Skiddle) and link to the original. Photos of Jeff and the Skiddle names and logos aren't covered.
+- The site says the same to machines: a Content-Signal line allowing search, AI answers and AI training in [robots.txt](src/pages/robots.txt.ts), a `rel="license"` link on every page, the license in each post's JSON-LD, and the RSS feed's copyright line.
 
 ## Credits & inspiration
 

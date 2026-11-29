@@ -67,8 +67,8 @@ const absOgImage = /^https?:\/\//i.test(ogImage) ? ogImage : new URL(ogImage, si
 <meta name="build" content={__GIT_HASH__} />
 <meta name="author" content={author} />
 {keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
-<!-- Text and data mining reserved (W3C TDMRep): no AI training on this writing, see LICENSE-CONTENT.md -->
-<meta name="tdm-reservation" content="1" />
+<!-- The writing is CC BY 4.0: use it for anything, with credit (LICENSE-CONTENT.md) -->
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/" />
 <!-- Follows the site theme (dark default); updated by the theme script in shell/sidebar, which read
      the theme's own backgrounds from data-dark and data-light when it has them -->
 <meta

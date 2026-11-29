@@ -41,8 +41,8 @@ export async function postsFeed(context: APIContext, { title, description, self,
         categories: post.data.tags,
       };
     }),
-    // The writing is all rights reserved (LICENSE-CONTENT.md): say so in the feed too
-    customData: `<language>en-us</language><copyright>© ${new Date().getFullYear()} Laurensius Jeffrey. All rights reserved. No republishing or AI training without permission.</copyright><atom:link href="${new URL(self, site)}" rel="self" type="application/rss+xml"/>`,
+    // The writing is CC BY 4.0 (LICENSE-CONTENT.md): say so in the feed too
+    customData: `<language>en-us</language><copyright>© ${new Date().getFullYear()} Laurensius Jeffrey. CC BY 4.0: use it for anything, credit Laurensius Jeffrey (Skiddle) and link to the original.</copyright><atom:link href="${new URL(self, site)}" rel="self" type="application/rss+xml"/>`,
   });
 }
 
