@@ -19,12 +19,12 @@ jobs:
     steps:
       # Pushes to v4: update the draft release. Both steps read .github/release-drafter.yml.
       - if: github.event_name != 'pull_request'
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@v8
         with:
           config-name: release-drafter.yml
 
       # PRs: only label them from their title or branch (a draft can't target a PR's merge ref)
       - if: github.event_name == 'pull_request'
-        uses: release-drafter/release-drafter/autolabeler@v7
+        uses: release-drafter/release-drafter/autolabeler@v8
         with:
           config-name: release-drafter.yml
