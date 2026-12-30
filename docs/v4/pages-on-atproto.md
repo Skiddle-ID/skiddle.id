@@ -60,7 +60,7 @@ The pages work like the post pages ([`src/lib/page-content.ts`](../../src/lib/pa
   - With no record, the page shows only the posts tagged #note. A failed read throws and is logged (`notes:`), so a cached page shows.
 - **Fallback, until the switch:** a page falls back to its data file when there's no record yet, the record is malformed (a required field is missing), or the PDS can't be reached. The error is logged.
 - **Where content came from:** each page says so in the `X-Content-Source` header: `pds` or `git`.
-- **Parity:** `tests/parity.test.mjs` compares each page with production, built from git, in every PR's preview checks. It covers the whole `<main>`, plus the title, description and structured data. On the home page, it covers the project cards and the testimonial.
+- **Parity:** the parity test (`tests/parity.test.mjs`), which compared each page with production built from git in every PR's preview checks, was removed at the switch ([#143](https://github.com/Skiddle-ID/skiddle.id/pull/143), [switch.md](switch.md)). Preview and production now render from the same records.
 
 **Until the switch, keep the records and the data files the same.** Production (v3) still renders the data files. The parity check fails when a record differs from them, as it does for posts. To change a page before the switch:
 1. Change the data file on v3 and on v4.
