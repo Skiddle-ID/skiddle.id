@@ -182,6 +182,14 @@ teal.fm keeps what you listen to as records in your own repo: its scrobbler (pip
 <a href="https://skiddle.id/listening/"><img src="https://skiddle.id/music-week.svg" alt="This week's top music on teal.fm" width="540"></a>
 ```
 
+### Weather (METAR)
+
+`/metar.svg` shows live airport weather from [aviationweather.gov](https://aviationweather.gov)'s METAR API: the station, the raw observation, the decoded numbers (wind, temperature, dew point, visibility, clouds) and the flight category (VFR, MVFR, IFR, LIFR), colour-coded. Pick the airport with `?station=` (an ICAO code; default VTBS, Bangkok Suvarnabhumi). If the API can't be reached it still returns 200 with a "no report" card, so embeds never show a broken image. The code is in `src/lib/metar.ts` (data) and `src/lib/metar-card.ts` (drawing).
+
+```html
+<img src="https://skiddle.id/metar.svg?station=VTBS" alt="Weather at VTBS" width="540">
+```
+
 ### 88×31 button
 
 The classic small web badge, for other sites to link here. It's rendered at build time with the site's font (`src/lib/share-card.ts`), at 1× and 2×:
