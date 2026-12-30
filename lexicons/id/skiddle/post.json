@@ -29,6 +29,11 @@
           "format": "language",
           "description": "The post's language, e.g. 'en' or 'id'. Absent means English."
         },
+        "translation": {
+          "type": "ref",
+          "ref": "#translation",
+          "description": "The same post in another language, so the page can link its versions with hreflang."
+        },
         "series": {
           "type": "ref",
           "ref": "#seriesPart",
@@ -68,6 +73,15 @@
         "series": { "type": "string", "format": "at-uri", "description": "An id.skiddle.series record." },
         "part": { "type": "integer", "minimum": 1, "description": "Which part of the series it is, from 1." }
       }
+    },
+    "translation": {
+      "type": "object",
+      "required": ["lang", "slug"],
+      "properties": {
+        "lang": { "type": "string", "format": "language", "description": "The other version's language, e.g. 'id'." },
+        "slug": { "type": "string", "maxLength": 300, "description": "The other version's slug: its address is /posts/<slug>/." }
+      },
+      "description": "The same post in another language. Both posts name each other, so each page's hreflang links cover both."
     }
   }
 }
