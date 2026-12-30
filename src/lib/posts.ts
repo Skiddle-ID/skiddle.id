@@ -19,6 +19,8 @@ export interface PostData {
   order?: number;
   rkey?: string;
   bluesky?: string;
+  /** The same post in another language (id.skiddle.post's `translation`), for hreflang links */
+  translation?: { lang: string; slug: string };
 }
 
 /** A post, from its record in Jeff's AT Protocol repo (src/lib/pds-posts.ts) */

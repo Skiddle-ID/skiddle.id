@@ -71,6 +71,7 @@ interface PostContent {
   images?: (PostImage & { image: BlobRef })[];
   category?: string;
   lang?: string;
+  translation?: { lang: string; slug: string };
   series?: { series: string; part: number };
   featured?: boolean;
 }
@@ -284,6 +285,7 @@ async function newDraft() {
 function setupEditor() {
   fillCategories();
   fillSelect(el('edLang'), Object.entries(LANGS));
+  fillSelect(el('edTransLang'), Object.entries(LANGS));
   for (const note of document.querySelectorAll<HTMLElement>('[data-not-live]')) {
     note.textContent = NOT_LIVE_YET;
     note.hidden = PUBLISHING_LIVE;
@@ -500,6 +502,8 @@ function fillEditor(d: DraftRecord) {
   slugTouched = Boolean(slug);
   setCategory(c.category ?? 'infra');
   el<HTMLSelectElement>('edLang').value = c.lang ?? 'en';
+  el<HTMLSelectElement>('edTransLang').value = c.translation?.lang ?? '';
+  el<HTMLInputElement>('edTransSlug').value = c.translation?.slug ?? '';
   el<HTMLInputElement>('edTags').value = (d.tags ?? []).join(', ');
   el<HTMLSelectElement>('edSeries').value = c.series?.series ?? '';
   el<HTMLInputElement>('edPart').value = c.series ? String(c.series.part) : '';
@@ -528,6 +532,9 @@ function formDraft(): DraftRecord {
   content.category = el<HTMLSelectElement>('edCategory').value;
   const lang = el<HTMLSelectElement>('edLang').value;
   if (lang && lang !== 'en') content.lang = lang;
+  const transLang = el<HTMLSelectElement>('edTransLang').value;
+  const transSlug = el<HTMLInputElement>('edTransSlug').value.trim().replace(/^\/posts\/|\/$/g, '');
+  if (transLang && transSlug) content.translation = { lang: transLang, slug: transSlug };
   if (seriesUri && Number.isInteger(part) && part >= 1) content.series = { series: seriesUri, part };
   if (el<HTMLInputElement>('edFeatured').checked) content.featured = true;
   const draft: DraftRecord = { ...base, title: el<HTMLInputElement>('edTitle').value.trim(), content, updatedAt: now() };

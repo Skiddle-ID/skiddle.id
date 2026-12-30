@@ -16,6 +16,8 @@ interface Props {
   keywords?: string[];
   /** Open Graph's locale for the page's content: en_US unless the page says otherwise */
   locale?: string;
+  /** The page's versions in other languages (hreflang): this page and its translation */
+  alternates?: { lang: string; href: string }[];
   /** Ask search engines not to list it */
   noindex?: boolean;
   /** From the site's metadata (id.skiddle.site) */
@@ -40,6 +42,7 @@ const {
   feed,
   keywords = [],
   locale = 'en_US',
+  alternates = [],
   noindex = false,
   siteName = 'Skiddle',
   author = 'Laurensius Jeffrey (Skiddle)',
@@ -61,6 +64,8 @@ const absOgImage = /^https?:\/\//i.test(ogImage) ? ogImage : new URL(ogImage, si
 
 {fonts.flatMap((id) => FONT_FILES[id]).map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
 <link rel="canonical" href={canonical} />
+{alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+{alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={canonical} />}
 <!-- Preview builds (pull requests, which can show drafts) stay out of search engines -->
 <meta name="robots" content={__PREVIEW__ ? 'noindex,nofollow' : noindex ? 'noindex,follow' : 'index,follow'} />
 <!-- The commit this page was built from: lets CI tell which commit a preview serves (tests/wait-for-preview.mjs) -->

@@ -120,7 +120,11 @@ const jsonLd = {
 };
 ---
 
-<Shell title={`${entry.data.title} — Skiddle`} description={description} type="article" image={shareImage} atDocument={atDocument} keywords={entry.data.tags} locale={ogLocale(entry.data.lang)}>
+<Shell title={`${entry.data.title} — Skiddle`} description={description} type="article" image={shareImage} atDocument={atDocument} keywords={entry.data.tags} locale={ogLocale(entry.data.lang)}
+  alternates={[
+    { lang: entry.data.lang, href: canonical },
+    ...(entry.data.translation ? [{ lang: entry.data.translation.lang, href: new URL(`/posts/${entry.data.translation.slug}/`, site).toString() }] : []),
+  ]}>
   <script type="application/ld+json" set:html={scriptJson(jsonLd)} />
 
   <!-- Wide screens: article plus a sticky "On this page" column, centred together -->

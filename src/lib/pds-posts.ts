@@ -63,6 +63,7 @@ interface DocumentRecord {
     category?: string;
     lang?: string;
     series?: { series?: string; part?: number };
+    translation?: { lang?: string; slug?: string };
     featured?: boolean;
   };
 }
@@ -142,6 +143,7 @@ async function loadAll(): Promise<{ posts: Entry<PdsPostData>[]; series: Entry<P
         // Any category id; the categories record (src/lib/site-categories.ts) gives its label
         category: isCategoryId(c.category) ? c.category! : FALLBACK_CATEGORY,
         lang: c.lang || 'en',
+        translation: c.translation?.lang && c.translation?.slug ? { lang: c.translation.lang, slug: c.translation.slug } : undefined,
         tags: v.tags ?? [],
         featured: c.featured ?? false,
         draft: false,
