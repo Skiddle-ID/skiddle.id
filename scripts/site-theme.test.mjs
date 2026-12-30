@@ -147,9 +147,9 @@ describe('fonts', () => {
     assert.deepEqual(fontsToPreload(theme, true), ['inter', 'ibm-plex-mono']);
   });
 
-  it('bundles every font in the catalogue: the page’s woff2 and the cards’ woff', () => {
+  it('bundles every font in the catalogue: the page’s woff2 400 and 600, the cards’ woff2 400 and 700', () => {
     for (const { id } of FONTS) {
-      for (const file of [`${id}-latin-400-normal.woff2`, `${id}-latin-600-normal.woff2`, `${id}-latin-400-normal.woff`, `${id}-latin-700-normal.woff`]) {
+      for (const file of [`${id}-latin-400-normal.woff2`, `${id}-latin-600-normal.woff2`, `${id}-latin-700-normal.woff2`]) {
         assert.ok(existsSync(join(ROOT, 'node_modules/@fontsource', id, 'files', file)), `${id}: ${file}`);
       }
     }
