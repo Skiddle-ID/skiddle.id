@@ -211,14 +211,14 @@ Moved out of v4 on 2026-11-17, so v4 is only about moving to AT Protocol.
 - [ ] Shorter menu: writing, about, work, uses (works, projects and services become "work")
 - [ ] Post page to match: description as the intro, figures with captions
 - [x] Indonesian posts: a language label in the lists and on the post, a language filter on /posts/, and the post's Open Graph locale ([#212](https://github.com/Skiddle-ID/skiddle.id/pull/212))
-- [ ] hreflang, once a post has a translation: hreflang links a page to its versions in other languages, so it does nothing for a post with none. Needs a field in `id.skiddle.post` that names the other version
+- [x] hreflang, once a post has a translation: hreflang links a page to its versions in other languages, so it does nothing for a post with none. Needs a field in `id.skiddle.post` that names the other version ([#225](https://github.com/Skiddle-ID/skiddle.id/pull/225))
 
 ### Later
 
 - [x] /changelog from the GitHub releases ([#208](https://github.com/Skiddle-ID/skiddle.id/pull/208))
 - [x] Writing under CC BY 4.0 instead of all rights reserved: use it for anything, AI training included, with credit ([#214](https://github.com/Skiddle-ID/skiddle.id/pull/214))
 - [x] For AI agents: every post as Markdown (/posts/<slug>.md), /llms.txt, and a read-only MCP server at /mcp ([#215](https://github.com/Skiddle-ID/skiddle.id/pull/215))
-- [ ] METAR card, `/metar.svg?station=…`: live airport weather (needs your home airport's ICAO code)
+- [x] METAR card, `/metar.svg?station=…`: live airport weather ([#226](https://github.com/Skiddle-ID/skiddle.id/pull/226), default station VTBS)
 - [ ] Maybe: a newsletter (RSS to email; needs an account with an email service)
 
 ## Parked
