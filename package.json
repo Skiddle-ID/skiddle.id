@@ -47,7 +47,7 @@
     "puppeteer-core": "^25.18.1",
     "satori": "^0.67.1",
     "tailwindcss": "^4.1.14",
-    "typescript": "^5.9.3",
+    "typescript": "^7.1.2",
     "typescript-eslint": "^8.77.0",
     "wrangler": "^4.177.0"
   },
