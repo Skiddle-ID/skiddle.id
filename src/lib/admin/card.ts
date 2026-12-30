@@ -11,24 +11,24 @@
  */
 import { Resvg, initWasm } from '@resvg/resvg-wasm';
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm?url';
-import mono400 from '@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff?url';
-import mono700 from '@fontsource/geist-mono/files/geist-mono-latin-700-normal.woff?url';
-import monoExt400 from '@fontsource/geist-mono/files/geist-mono-latin-ext-400-normal.woff?url';
-import monoExt700 from '@fontsource/geist-mono/files/geist-mono-latin-ext-700-normal.woff?url';
-import thai400 from '@fontsource/noto-sans-thai/files/noto-sans-thai-thai-400-normal.woff?url';
-import thai700 from '@fontsource/noto-sans-thai/files/noto-sans-thai-thai-700-normal.woff?url';
-import cardGeist400 from '@fontsource/geist/files/geist-latin-400-normal.woff?url';
-import cardGeist700 from '@fontsource/geist/files/geist-latin-700-normal.woff?url';
-import cardIbmPlexSans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff?url';
-import cardIbmPlexSans700 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff?url';
-import cardIbmPlexMono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff?url';
-import cardIbmPlexMono700 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff?url';
-import cardInter400 from '@fontsource/inter/files/inter-latin-400-normal.woff?url';
-import cardInter700 from '@fontsource/inter/files/inter-latin-700-normal.woff?url';
-import cardJetbrainsMono400 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff?url';
-import cardJetbrainsMono700 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff?url';
-import cardSourceSerifFour400 from '@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff?url';
-import cardSourceSerifFour700 from '@fontsource/source-serif-4/files/source-serif-4-latin-700-normal.woff?url';
+import mono400 from '@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2?url';
+import mono700 from '@fontsource/geist-mono/files/geist-mono-latin-700-normal.woff2?url';
+import monoExt400 from '@fontsource/geist-mono/files/geist-mono-latin-ext-400-normal.woff2?url';
+import monoExt700 from '@fontsource/geist-mono/files/geist-mono-latin-ext-700-normal.woff2?url';
+import thai400 from '@fontsource/noto-sans-thai/files/noto-sans-thai-thai-400-normal.woff2?url';
+import thai700 from '@fontsource/noto-sans-thai/files/noto-sans-thai-thai-700-normal.woff2?url';
+import cardGeist400 from '@fontsource/geist/files/geist-latin-400-normal.woff2?url';
+import cardGeist700 from '@fontsource/geist/files/geist-latin-700-normal.woff2?url';
+import cardIbmPlexSans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import cardIbmPlexSans700 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?url';
+import cardIbmPlexMono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import cardIbmPlexMono700 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2?url';
+import cardInter400 from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
+import cardInter700 from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
+import cardJetbrainsMono400 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
+import cardJetbrainsMono700 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2?url';
+import cardSourceSerifFour400 from '@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2?url';
+import cardSourceSerifFour700 from '@fontsource/source-serif-4/files/source-serif-4-latin-700-normal.woff2?url';
 import type { CardDesign } from '~/lib/card-theme.mjs';
 import { fontOf, type FontId } from '~/lib/site-theme.mjs';
 import { CARD_WIDTH, shareCardSvg, type CardFont } from '~/lib/share-card-layout';
@@ -37,7 +37,8 @@ import { pageCard, postCard, seriesCard, type CardPage, type CardPost, type Card
 
 export type { CardPage, CardPost, CardSeries };
 
-// The same fonts as the build (src/integrations/share-cards.ts); satori reads WOFF, not WOFF2
+// The same fonts as the build (src/integrations/share-cards.ts); Fontsource v6 ships woff2 only,
+// and satori 0.67 reads woff2 (measured: renders woff2 with the same glyph metrics as a TTF)
 const FONTS: { name: string; weight: 400 | 700; url: string }[] = [
   { name: 'Geist Mono', weight: 400, url: mono400 },
   { name: 'Geist Mono', weight: 700, url: mono700 },

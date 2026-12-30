@@ -49,17 +49,17 @@ export default function shareCards(): AstroIntegration {
         const font = fontOf(heading).family;
         const colors = cardColors(theme);
         const fonts: CardFont[] = [
-          // The theme's headings' font, when it isn't Geist Mono (satori reads WOFF, not WOFF2)
+          // The theme's headings' font, when it isn't Geist Mono (satori 0.67 reads WOFF2)
           ...(heading === 'geist-mono'
             ? []
-            : await Promise.all(([400, 700] as const).map(async (weight) => ({ name: font, weight, data: await fontFile(heading, `${heading}-latin-${weight}-normal.woff`) })))),
-          { name: 'Geist Mono', weight: 400, data: await fontFile('geist-mono', 'geist-mono-latin-400-normal.woff') },
-          { name: 'Geist Mono', weight: 700, data: await fontFile('geist-mono', 'geist-mono-latin-700-normal.woff') },
+            : await Promise.all(([400, 700] as const).map(async (weight) => ({ name: font, weight, data: await fontFile(heading, `${heading}-latin-${weight}-normal.woff2`) })))),
+          { name: 'Geist Mono', weight: 400, data: await fontFile('geist-mono', 'geist-mono-latin-400-normal.woff2') },
+          { name: 'Geist Mono', weight: 700, data: await fontFile('geist-mono', 'geist-mono-latin-700-normal.woff2') },
           // Separate family names: satori only falls back between differently named fonts
-          { name: 'Geist Mono Ext', weight: 400, data: await fontFile('geist-mono', 'geist-mono-latin-ext-400-normal.woff') },
-          { name: 'Geist Mono Ext', weight: 700, data: await fontFile('geist-mono', 'geist-mono-latin-ext-700-normal.woff') },
-          { name: 'Noto Sans Thai', weight: 400, data: await fontFile('noto-sans-thai', 'noto-sans-thai-thai-400-normal.woff') },
-          { name: 'Noto Sans Thai', weight: 700, data: await fontFile('noto-sans-thai', 'noto-sans-thai-thai-700-normal.woff') },
+          { name: 'Geist Mono Ext', weight: 400, data: await fontFile('geist-mono', 'geist-mono-latin-ext-400-normal.woff2') },
+          { name: 'Geist Mono Ext', weight: 700, data: await fontFile('geist-mono', 'geist-mono-latin-ext-700-normal.woff2') },
+          { name: 'Noto Sans Thai', weight: 400, data: await fontFile('noto-sans-thai', 'noto-sans-thai-thai-400-normal.woff2') },
+          { name: 'Noto Sans Thai', weight: 700, data: await fontFile('noto-sans-thai', 'noto-sans-thai-thai-700-normal.woff2') },
         ];
         logger.info(`Share cards: the ${design} design in ${font}, ${logo === builtIn ? 'the built-in logo' : 'the publication’s logo'}`);
 
