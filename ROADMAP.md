@@ -22,7 +22,7 @@ Since v3.7:
 - [x] Publish "Never Quite Done", part 7 and the end of Rebuilding skiddle.id ([#107](https://github.com/Skiddle-ID/skiddle.id/pull/107))
 - [x] Publish Lab Notes #1, "Where Am I in This Series?" ([#101](https://github.com/Skiddle-ID/skiddle.id/pull/101), published Nov 17, 2026)
 - [ ] Lab Notes: twice a week about what's going on at Skiddle Labs
-- From Fear to Flight, 6 parts (planned parts are in `src/data/series.ts`):
+- From Fear to Flight, 6 parts (planned parts are in the series' `id.skiddle.series` record):
   - [x] 1. How It All Started
   - [ ] 2. Not decided yet: the planned parts below may change
   - [ ] 3. First Flights
@@ -220,7 +220,3 @@ Moved out of v4 on 2026-11-17, so v4 is only about moving to AT Protocol.
 - [x] For AI agents: every post as Markdown (/posts/<slug>.md), /llms.txt, and a read-only MCP server at /mcp ([#215](https://github.com/Skiddle-ID/skiddle.id/pull/215))
 - [x] METAR card, `/metar.svg?station=…`: live airport weather ([#226](https://github.com/Skiddle-ID/skiddle.id/pull/226), default station VTBS)
 - [ ] Maybe: a newsletter (RSS to email; needs an account with an email service)
-
-## Parked
-
-- The Shortlink card on the projects page still has template text; update it after you change the shortlink itself
