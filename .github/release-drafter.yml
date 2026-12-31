@@ -4,10 +4,6 @@ name-template: "v$RESOLVED_VERSION"
 tag-template: "v$RESOLVED_VERSION"
 # Two-part versions like the existing tags (v3.1, v4.0)
 version-template: "$MAJOR.$MINOR"
-version-resolver:
-  major:
-    labels: ["major"]
-  default: minor
 
 # Label PRs from their title prefix (feat:, fix:, chore:, docs:, post:) or branch name
 autolabeler:
@@ -30,19 +26,54 @@ autolabeler:
     branch: ["/^post\\//i"]
 
 categories:
+  # Removed before changelog generation and version resolution
+  - type: "pre-exclude"
+    when:
+      labels:
+        - "skip-changelog"
+  # Changes that break or change behavior bump the major part; everything else bumps minor
+  - type: "version-resolver"
+    semver-increment: "major"
+    when:
+      labels:
+        - "major"
+  - type: "version-resolver"
+    semver-increment: "minor"
   - title: "🚀 Added"
-    labels: ["feat", "feature", "enhancement"]
+    when:
+      labels:
+        - "feat"
+        - "feature"
+        - "enhancement"
   - title: "🐛 Fixed"
-    labels: ["fix", "bug", "hotfix"]
+    when:
+      labels:
+        - "fix"
+        - "bug"
+        - "hotfix"
   - title: "📝 Posts"
-    labels: ["post"]
+    when:
+      labels:
+        - "post"
   - title: "✨ Changed"
-    labels: ["change", "chore", "refactor", "perf"]
+    when:
+      labels:
+        - "change"
+        - "chore"
+        - "refactor"
+        - "perf"
   - title: "📦 Dependencies"
-    labels: ["dependencies", "deps"]
+    when:
+      labels:
+        - "dependencies"
+        - "deps"
   - title: "📚 Docs"
-    labels: ["docs", "documentation"]
-change-template: "- $TITLE (#$NUMBER)"
+    when:
+      labels:
+        - "docs"
+        - "documentation"
+
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE)"
 change-title-escapes: "\\<*_&"
 template: |
   ## What's changed
@@ -50,6 +81,3 @@ template: |
   $CHANGES
 
   **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...v$RESOLVED_VERSION
-
-exclude-labels:
-  - "skip-changelog"
