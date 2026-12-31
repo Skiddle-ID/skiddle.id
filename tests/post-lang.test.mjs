@@ -20,6 +20,7 @@ describe('post languages', () => {
     assert.match(listHtml, label);
     const html = await (await fetch(BASE + foreign.path)).text();
     assert.match(html, new RegExp(`<article[^>]*lang="${foreign.lang}"`));
+    assert.match(html, new RegExp(`<html lang="${foreign.lang}"`));
     assert.match(html, /<meta property="og:locale" content="[a-z]{2}_[A-Z]{2}"/);
     assert.doesNotMatch(html, /<meta property="og:locale" content="en_US"/);
     assert.match(html, /· in [A-Z][a-z]+<\/span>/);
