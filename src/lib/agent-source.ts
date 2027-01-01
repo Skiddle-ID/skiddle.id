@@ -3,7 +3,8 @@
  * /mcp): the posts with their Markdown, the series, and what Jeff is doing now, all from Jeff's AT
  * Protocol repo, read the same way the pages read them.
  */
-import type { AgentPost } from '~/lib/agent-text.mjs';
+import type { AgentPage, AgentPost } from '~/lib/agent-text.mjs';
+import { agentPages } from '~/lib/agent-pages';
 import { getStatus } from '~/lib/at-status';
 import { categoryLabel } from '~/lib/categories.mjs';
 import type { AgentSeries, Source } from '~/lib/mcp-tools.mjs';
@@ -48,12 +49,13 @@ export async function agentSite(given?: SitePosts): Promise<AgentSite> {
 }
 
 /** The MCP tools' source: each list read once per request, however many tools ask */
-export function agentSource(): Source {
+export function agentSource(siteUrl = 'https://skiddle.id/'): Source {
   let site: Promise<AgentSite> | undefined;
   const read = () => (site ??= agentSite());
   return {
     posts: async () => (await read()).posts,
     series: async () => (await read()).series,
+    pages: () => agentPages(siteUrl),
     now: async () => {
       const [status, now] = await Promise.all([getStatus(), getNow()]);
       return {

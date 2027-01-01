@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PROTOCOL_VERSIONS, handleMcp } from '../src/lib/mcp.mjs';
-import { instructions, siteTools, slugOf } from '../src/lib/mcp-tools.mjs';
+import { instructions, pageKeyOf, siteTools, slugOf } from '../src/lib/mcp-tools.mjs';
 
 const site = 'https://skiddle.id/';
 const post = (slug, title, extra = {}) => ({
@@ -29,9 +29,15 @@ const posts = [
   post('kopi', 'Kopi in Bangkok', { lang: 'id', markdown: 'Ngopi pagi.' }),
   post('homelab', 'My Homelab', { date: '2026-10-01T00:00:00.000Z', tags: ['homelab'], markdown: 'Proxmox and a PDS.' }),
 ];
+const pages = [
+  { key: 'about', path: '/about/', title: 'About', description: 'who Jeff is', markdown: '# About\n\nProtocol engineer.\n' },
+  { key: 'works', path: '/works/', title: 'Works & CV', markdown: '# Works & CV\n\nCV.\n' },
+  { key: 'speaking', path: '/speaking/', title: 'Speaking', description: 'Talks.', markdown: '# Speaking\n\nTalks.\n' },
+];
 const source = {
   posts: async () => posts,
   series: async () => [{ name: 'Lab Notes', slug: 'lab-notes', status: 'ongoing', parts: [{ part: 4, slug: 'lab-notes-4', title: 'Lab Notes #4' }], planned: [{ part: 5, title: 'SBrain' }] }],
+  pages: async () => pages,
   now: async () => ({
     status: { label: 'open to consulting', city: 'Bangkok', timeZone: 'Asia/Bangkok', emoji: '☕' },
     now: { items: ['Writing Lab Notes', 'Flying, see [how](/topics/tag/aviation/)'], updatedAt: '2026-11-28T00:00:00.000Z' },
@@ -68,7 +74,7 @@ describe('MCP over HTTP', () => {
 
   it('lists its tools, each read-only with an input schema', async () => {
     const { tools } = (await rpc('tools/list')).result;
-    assert.deepEqual(tools.map((t) => t.name), ['search_posts', 'list_posts', 'get_post', 'list_series', 'get_now']);
+    assert.deepEqual(tools.map((t) => t.name), ['search_posts', 'list_posts', 'get_post', 'list_series', 'list_pages', 'get_page', 'get_now']);
     for (const t of tools) {
       assert.equal(t.inputSchema.type, 'object');
       assert.equal(t.annotations.readOnlyHint, true);
@@ -164,6 +170,30 @@ describe('the tools', () => {
     assert.doesNotMatch(now, /Bangkok|Singapore|Coming up/);
   });
 
+  it('list_pages lists the pages with their key, address and Markdown copy', async () => {
+    const text = (await call('list_pages', {})).content[0].text;
+    assert.match(text, /^3 pages:\n- \[About\]\(https:\/\/skiddle\.id\/about\/\) \(key `about`, markdown: https:\/\/skiddle\.id\/about\.md\): who Jeff is/);
+    assert.match(text, /- \[Works & CV\]\(https:\/\/skiddle\.id\/works\/\)/);
+    assert.match(text, /- \[Speaking\]\(https:\/\/skiddle\.id\/speaking\/\) \(key `speaking`, markdown: https:\/\/skiddle\.id\/speaking\.md\): Talks\./);
+  });
+  it('get_page reads a page by key, address or Markdown address, and says when there’s none', async () => {
+    for (const page of ['about', '/about/', 'https://skiddle.id/about/', '/about.md', 'https://skiddle.id/about.md']) {
+      const text = (await call('get_page', { page })).content[0].text;
+      assert.equal(text, '# About\n\nProtocol engineer.\n', page);
+    }
+    assert.equal((await call('get_page', { page: '/works/' })).content[0].text, '# Works & CV\n\nCV.\n');
+    const missing = await call('get_page', { page: 'nope' });
+    assert.equal(missing.isError, true);
+    assert.match(missing.content[0].text, /list_pages/);
+    assert.equal((await call('get_page', {})).isError, true);
+  });
+  it('finds the key in any form of a page’s address', () => {
+    assert.equal(pageKeyOf('about'), 'about');
+    assert.equal(pageKeyOf('/about/'), 'about');
+    assert.equal(pageKeyOf('https://skiddle.id/about.md'), 'about');
+    assert.equal(pageKeyOf('/'), 'home');
+    assert.equal(pageKeyOf('/index.md'), 'index');
+  });
   it('finds the slug in any form of a post’s address', () => {
     assert.equal(slugOf('lab-notes-4'), 'lab-notes-4');
     assert.equal(slugOf('https://skiddle.id/posts/lab-notes-4/#intro'), 'lab-notes-4');

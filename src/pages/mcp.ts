@@ -20,6 +20,6 @@ export const ALL: APIRoute = async (context) => {
     title: `${meta.name}: skiddle.id`,
     version: __GIT_DESCRIBE__ || 'dev',
     instructions: instructions(meta.description, site),
-    tools: siteTools(agentSource(), site),
+    tools: siteTools(agentSource(site), site),
   });
 };

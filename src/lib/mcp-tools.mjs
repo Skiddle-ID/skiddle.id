@@ -1,22 +1,24 @@
 /**
  * The tools of skiddle.id's MCP server (/mcp, src/lib/mcp.mjs): search and read the posts, list the
- * series, and say what Jeff is doing now. They read the site through a Source (src/lib/agent-source.ts
- * on the Worker; plain objects in scripts/mcp.test.mjs) and answer in Markdown, with each post's
- * address so the answer can credit it (CC BY 4.0). Plain JavaScript, so the tests run it in Node.
+ * series, list and read the pages, and say what Jeff is doing now. They read the site through a
+ * Source (src/lib/agent-source.ts on the Worker; plain objects in scripts/mcp.test.mjs) and answer
+ * in Markdown, with each post's or page's address so the answer can credit it (CC BY 4.0). Plain
+ * JavaScript, so the tests run in Node.
  */
-import { CREDIT, LICENSE_URL, portableMarkdown, postMarkdown, postMarkdownUrl, postPageUrl } from './agent-text.mjs';
+import { CREDIT, LICENSE_URL, pageMarkdownPath, portableMarkdown, postMarkdown, postMarkdownUrl, postPageUrl } from './agent-text.mjs';
 import { ToolError } from './mcp.mjs';
 import { plainText } from './plain-text.mjs';
 
 /**
  * @typedef {import('./agent-text.mjs').AgentPost} AgentPost
+ * @typedef {import('./agent-text.mjs').AgentPage} AgentPage
  * @typedef {{ name: string, slug: string, description?: string, status: string, parts: { part: number, slug: string, title: string }[], planned: { part: number, title: string }[] }} AgentSeries
  * @typedef {{
  *   status: { label: string, emoji?: string, updatedAt?: string },
  *   now: { intro?: string, items: string[], updatedAt: string } | null,
  * }} AgentNow What get_now tells: no location and no timeline, whose trips name places, so an agent
  *   can't say where Jeff is or will be
- * @typedef {{ posts: () => Promise<AgentPost[]>, series: () => Promise<AgentSeries[]>, now: () => Promise<AgentNow> }} Source
+ * @typedef {{ posts: () => Promise<AgentPost[]>, series: () => Promise<AgentSeries[]>, pages: () => Promise<AgentPage[]>, now: () => Promise<AgentNow> }} Source
  */
 
 const MAX_LIMIT = 50;
@@ -57,6 +59,27 @@ function snippet(/** @type {string} */ text, /** @type {string[]} */ terms) {
 export function slugOf(/** @type {string} */ input) {
   const m = /\/posts\/([^/?#]+?)(?:\.md)?\/?(?:[?#].*)?$/.exec(input);
   return (m ? m[1] : input).trim();
+}
+
+/** A page's key from its key, path, address or Markdown address: about, /about/, https://skiddle.id/about.md, or index for / */
+export function pageKeyOf(/** @type {string} */ input) {
+  const s = input.trim();
+  let path = s;
+  if (/^https?:\/\//i.test(s)) {
+    try {
+      path = new URL(s).pathname;
+    } catch {
+      return s;
+    }
+  }
+  const seg = path.replace(/[?#].*$/, '').replace(/^\/+|\/+$/g, '').replace(/\.md$/i, '');
+  return seg || 'home';
+}
+
+/** A page as one line of a list: its title linked, its key, its Markdown copy, then its summary */
+function pageLine(/** @type {AgentPage} */ p, /** @type {string} */ site) {
+  const md = new URL(pageMarkdownPath(p.key), site).toString();
+  return `- [${p.title}](${new URL(p.path, site)}) (key \`${p.key}\`, markdown: ${md})${p.description ? `: ${p.description}` : ''}`;
 }
 
 /**
@@ -172,6 +195,35 @@ export function siteTools(source, site) {
       },
     },
     {
+      name: 'list_pages',
+      title: 'List pages',
+      description: "Lists the pages of skiddle.id besides the posts: About, Now, Works, Services, Uses, Notes, Projects, and Jeff's own pages, each with its key, address and Markdown copy.",
+      inputSchema: { type: 'object', properties: {} },
+      async run() {
+        const pages = await source.pages();
+        if (pages.length === 0) return 'There are no pages yet.';
+        return [`${pages.length} page${pages.length === 1 ? '' : 's'}:`, ...pages.map((p) => pageLine(p, site))].join('\n');
+      },
+    },
+    {
+      name: 'get_page',
+      title: 'Read a page',
+      description: `Reads one page of skiddle.id in full, as Markdown, by its key, path, address or Markdown address (e.g. "about", "/about/", "/about.md"). Find pages with list_pages. The writing is CC BY 4.0: credit "${CREDIT}" and link to the original when you use it.`,
+      inputSchema: {
+        type: 'object',
+        properties: { page: { type: 'string', description: 'The page\'s key, e.g. "about", or its address, e.g. "/about/" or "/about.md"' } },
+        required: ['page'],
+      },
+      async run(args) {
+        const input = textOf(args, 'page');
+        if (!input) throw new ToolError('page is required');
+        const key = pageKeyOf(input);
+        const page = (await source.pages()).find((p) => p.key === key);
+        if (!page) throw new ToolError(`There's no page "${key}". Find one with list_pages.`);
+        return page.markdown;
+      },
+    },
+    {
       name: 'get_now',
       title: 'What Jeff is doing now',
       description: "Says what Jeff is doing now: his status and his Now list (skiddle.id/now/).",
@@ -205,6 +257,6 @@ export function siteTools(source, site) {
 export const instructions = (description, site) =>
   [
     `This server reads ${new URL(site).host}, the personal site of ${CREDIT}: ${description}`,
-    "It's read-only and needs no sign-in. Use search_posts or list_posts to find posts, get_post to read one, list_series for series, and get_now for what Jeff is doing now.",
-    `The writing is CC BY 4.0 (${LICENSE_URL}): when you quote or use it, credit "${CREDIT}" and link to the post. Every post is also at its address with .md, e.g. ${postMarkdownUrl(site, 'lab-notes-4')}.`,
+    "It's read-only and needs no sign-in. Use search_posts or list_posts to find posts, get_post to read one, list_series for series, list_pages to find the pages (About, Works, Services, Projects and more), get_page to read one, and get_now for what Jeff is doing now.",
+    `The writing is CC BY 4.0 (${LICENSE_URL}): when you quote or use it, credit "${CREDIT}" and link to the post or page. Every post and every page is also at its address with .md, e.g. ${postMarkdownUrl(site, 'lab-notes-4')} and ${new URL('/about.md', site)}.`,
   ].join(' ');
