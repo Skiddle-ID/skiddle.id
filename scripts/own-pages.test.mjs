@@ -78,7 +78,7 @@ describe('the site’s own addresses', () => {
 
   it('src/pages/ has one dynamic top-level route, the pages of Jeff’s own', () => {
     const dynamic = readdirSync(join(ROOT, 'src/pages')).filter((name) => name.startsWith('['));
-    assert.deepEqual(dynamic, ['[key].astro']);
+    assert.deepEqual(dynamic.sort(), ['[key].astro', '[key].md.ts']);
   });
 });
 
