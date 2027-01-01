@@ -10,12 +10,13 @@ export const prerender = false;
 
 /** The site's own pages, as the menu names them */
 const SITE_PAGES = [
-  { title: 'About', path: '/about/', description: 'who Jeff is and what he does' },
-  { title: 'Now', path: '/now/', description: "what he's doing now" },
-  { title: 'Works', path: '/works/' },
-  { title: 'Services', path: '/services/', description: 'consulting' },
-  { title: 'Uses', path: '/uses/', description: 'his tools and setup' },
-  { title: 'Notes', path: '/notes/', description: 'short posts from Bluesky' },
+  { key: 'about', title: 'About', path: '/about/', description: 'who Jeff is and what he does' },
+  { key: 'now', title: 'Now', path: '/now/', description: "what he's doing now" },
+  { key: 'works', title: 'Works', path: '/works/' },
+  { key: 'services', title: 'Services', path: '/services/', description: 'consulting' },
+  { key: 'uses', title: 'Uses', path: '/uses/', description: 'his tools and setup' },
+  { key: 'notes', title: 'Notes', path: '/notes/', description: 'short posts from Bluesky' },
+  { key: 'projects', title: 'Projects', path: '/projects/', description: 'open-source projects' },
 ];
 
 /**
@@ -32,7 +33,7 @@ export const GET: APIRoute = async (context) => {
       return [];
     }),
   ]);
-  const own = ownPagesOf(records).map(({ key, path, page }) => ({ title: page.title || key, path, description: page.description }));
+  const own = ownPagesOf(records).map(({ key, path, page }) => ({ key, title: page.title || key, path, description: page.description }));
   const body = llmsTxt({ site: feedSite(context), name: meta.name, description: meta.description, pages: [...SITE_PAGES, ...own], posts, series });
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };
