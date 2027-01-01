@@ -3,7 +3,7 @@
  * /mcp): the posts with their Markdown, the series, and what Jeff is doing now, all from Jeff's AT
  * Protocol repo, read the same way the pages read them.
  */
-import type { AgentPage, AgentPost } from '~/lib/agent-text.mjs';
+import type { AgentPost } from '~/lib/agent-text.mjs';
 import { agentPages } from '~/lib/agent-pages';
 import { getStatus } from '~/lib/at-status';
 import { categoryLabel } from '~/lib/categories.mjs';

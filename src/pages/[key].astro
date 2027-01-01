@@ -14,6 +14,7 @@ import { ownBlockPage } from '~/lib/block-page';
 import { readsOf } from '~/lib/page-blocks.mjs';
 import { PAGES_CACHE } from '~/lib/page-content';
 import { ownPagePath } from '~/lib/own-pages.mjs';
+import { pageMarkdownPath } from '~/lib/agent-text.mjs';
 import { pageNumber } from '~/lib/notes.mjs';
 import { env } from 'cloudflare:workers';
 
@@ -37,7 +38,7 @@ if (requested > 1 && !shown) return Astro.redirect(first, 302);
 if (!preview) Astro.cache.set(PAGES_CACHE);
 ---
 
-<Shell title={`${page.title}${requested > 1 ? `, page ${requested}` : ''} — Skiddle`} description={page.description || undefined} image={page.card ? `/media/${page.card}` : '/og/site.png'}>
+<Shell title={`${page.title}${requested > 1 ? `, page ${requested}` : ''} — Skiddle`} description={page.description || undefined} image={page.card ? `/media/${page.card}` : '/og/site.png'} markdown={new URL(pageMarkdownPath(key), Astro.site).toString()}>
   <Blocks page={page} data={data} preview={preview} />
 </Shell>
 

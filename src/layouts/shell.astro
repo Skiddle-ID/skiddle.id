@@ -30,9 +30,11 @@ interface Props {
   locale?: string;
   /** The page's versions in other languages (hreflang): this page and its translation */
   alternates?: { lang: string; href: string }[];
+  /** The page's text as Markdown, for AI agents, linked as rel="alternate" (src/pages/[key].md.ts) */
+  markdown?: string;
 }
 
-const { image, type = 'website', atDocument, feed, lang = 'en', locale, alternates } = Astro.props;
+const { image, type = 'website', atDocument, feed, lang = 'en', locale, alternates, markdown } = Astro.props;
 // The site's metadata (id.skiddle.site, src/lib/site-meta.mjs): its name, description, keywords and
 // author, and this page's own entry, which wins over what the page says
 const [siteMeta, theme] = await Promise.all([getSiteMeta(), getSiteTheme()]);
@@ -118,6 +120,7 @@ const jsonLd = {
       keywords={keywords}
       locale={locale}
       alternates={alternates}
+      markdown={markdown}
       noindex={noindex}
       siteName={siteMeta.name}
       author={[author.name, author.alternateName && `(${author.alternateName})`].filter(Boolean).join(' ')}
