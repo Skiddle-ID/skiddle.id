@@ -22,7 +22,6 @@ export const GET: APIRoute = async (context) => {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
       Link: `<${new URL(page.path, site)}>; rel="canonical"`,
-      'X-Robots-Tag': 'noindex',
     },
   });
 };
