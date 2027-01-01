@@ -202,9 +202,10 @@ The classic small web badge, for other sites to link here. It's rendered at buil
 
 The writing is CC BY 4.0, so the site makes it easy for AI assistants to read and cite:
 
-- **Posts as Markdown:** every post is also at its address with `.md`, e.g. [/posts/lab-notes-4.md](https://skiddle.id/posts/lab-notes-4.md) ([src/pages/posts/[slug].md.ts](src/pages/posts/[slug].md.ts)), linked from the post's page with `rel="alternate"`. Images point at `/media/<cid>`, links are absolute, and it starts with how to credit the post.
-- **[/llms.txt](https://skiddle.id/llms.txt)** ([llmstxt.org](https://llmstxt.org)): the site for language models, listing every post's Markdown copy, the series and the pages.
-- **An MCP server at `https://skiddle.id/mcp`** ([src/lib/mcp.mjs](src/lib/mcp.mjs), [src/lib/mcp-tools.mjs](src/lib/mcp-tools.mjs)): Streamable HTTP, read-only, no sign-in. Its tools are `search_posts`, `list_posts`, `get_post`, `list_series` and `get_now` (the status and the Now list, with no location or trips). To add it to Claude Code:
+- **Posts and pages as Markdown:** every post is at its address with `.md`, e.g. [/posts/lab-notes-4.md](https://skiddle.id/posts/lab-notes-4.md) ([src/pages/posts/[slug].md.ts](src/pages/posts/[slug].md.ts)). Every page made of blocks (About, Now, Works, Services, Uses, Notes, Projects and Jeff's own pages) is too: `/about.md`, `/projects.md`, `/index.md` for the home page ([src/pages/[key].md.ts](src/pages/[key].md.ts)). Both are linked from the HTML page with `rel="alternate"`. Images point at `/media/<cid>`, links are absolute, and it starts with how to credit the post or page.
+- **[/llms.txt](https://skiddle.id/llms.txt)** ([llmstxt.org](https://llmstxt.org)): the site for language models, listing every post's and page's Markdown copy, the series and the tools.
+- **[/llms-full.txt](https://skiddle.id/llms-full.txt)** ([src/pages/llms-full.txt.ts](src/pages/llms-full.txt.ts)): every page and every post in one Markdown document.
+- **An MCP server at `https://skiddle.id/mcp`** ([src/lib/mcp.mjs](src/lib/mcp.mjs), [src/lib/mcp-tools.mjs](src/lib/mcp-tools.mjs)): Streamable HTTP, read-only, no sign-in. Its tools are `search_posts`, `list_posts`, `get_post`, `list_series`, `list_pages`, `get_page` and `get_now` (the status and the Now list, with no location or trips). To add it to Claude Code:
 
   ```bash
   claude mcp add --transport http skiddle https://skiddle.id/mcp
