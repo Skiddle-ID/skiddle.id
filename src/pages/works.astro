@@ -1,6 +1,7 @@
 ---
 import Shell from '../layouts/shell.astro';
 import Blocks from '../components/blocks/blocks.astro';
+import { pageMarkdownPath } from '~/lib/agent-text.mjs';
 import { blockPage } from '~/lib/block-page';
 import { PAGES_CACHE } from '~/lib/page-content';
 
@@ -12,7 +13,7 @@ const { page, data, preview } = await blockPage(Astro, 'works');
 if (!preview) Astro.cache.set(PAGES_CACHE);
 ---
 
-<Shell title={`${page.title} — Skiddle`} description={page.description || undefined} image={page.card && `/media/${page.card}`}>
+<Shell title={`${page.title} — Skiddle`} description={page.description || undefined} image={page.card && `/media/${page.card}`} markdown={new URL(pageMarkdownPath('works'), Astro.site).toString()}>
   <Blocks page={page} data={data} preview={preview} class="print-urls" />
 </Shell>
 

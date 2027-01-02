@@ -1,6 +1,7 @@
 ---
 import Shell from '../layouts/shell.astro';
 import Blocks from '../components/blocks/blocks.astro';
+import { pageMarkdownPath } from '~/lib/agent-text.mjs';
 import { blockPage } from '~/lib/block-page';
 import { FALLBACK_HOME } from '~/data/home';
 import { PAGES_TAG } from '~/lib/page-content';
@@ -17,7 +18,7 @@ const { page, data, preview } = await blockPage(Astro, 'home', () => homePageFro
 if (!preview) Astro.cache.set({ ...POSTS_CACHE, tags: [...POSTS_CACHE.tags, PAGES_TAG] });
 ---
 
-<Shell title={page.title || undefined} description={page.description || undefined} image={page.card && `/media/${page.card}`}>
+<Shell title={page.title || undefined} description={page.description || undefined} image={page.card && `/media/${page.card}`} markdown={new URL(pageMarkdownPath('home'), Astro.site).toString()}>
   <Blocks page={page} data={data} preview={preview} />
 </Shell>
 

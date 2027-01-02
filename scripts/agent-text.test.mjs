@@ -2,7 +2,7 @@
 // links made absolute and its credit, and /llms.txt.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { llmsTxt, portableMarkdown, postMarkdown } from '../src/lib/agent-text.mjs';
+import { llmsTxt, pageMarkdown, pageMarkdownPath, portableMarkdown, postMarkdown } from '../src/lib/agent-text.mjs';
 
 const site = 'https://skiddle.id/';
 const images = [{ name: 'shot', alt: 'The admin app', image: { ref: { $link: 'bafkcid' } } }];
@@ -53,7 +53,7 @@ describe('llms.txt', () => {
     site,
     name: 'Skiddle',
     description: 'Jeff (Skiddle), protocol engineer.',
-    pages: [{ title: 'About', path: '/about/', description: 'who Jeff is' }],
+    pages: [{ key: 'about', title: 'About', path: '/about/', description: 'who Jeff is' }, { key: 'home', title: 'Home', path: '/' }],
     posts: [post],
     series: [{ name: 'Lab Notes', slug: 'lab-notes', description: 'Weekly\nnotes' }],
   });
@@ -68,7 +68,23 @@ describe('llms.txt', () => {
     assert.match(txt, /https:\/\/skiddle\.id\/mcp/);
     assert.match(txt, /CC BY 4\.0/);
   });
+  it('links each page’s Markdown copy, llms-full.txt and the page tools', () => {
+    assert.match(txt, /- \[About\]\(https:\/\/skiddle\.id\/about\.md\): who Jeff is/);
+    assert.match(txt, /- \[Home\]\(https:\/\/skiddle\.id\/index\.md\)/);
+    assert.match(txt, /- \[All pages and posts\]\(https:\/\/skiddle\.id\/llms-full\.txt\)/);
+    assert.match(txt, /list_pages/);
+    assert.match(txt, /get_page/);
+  });
+  it('pageMarkdown starts with the title, summary, original and license', () => {
+    const md = pageMarkdown({ page: { title: 'About', description: 'who Jeff is' }, markdown: '# About\n\nHi.\n', site, path: '/about/' });
+    assert.ok(md.startsWith('# About\n\n> who Jeff is\n\n- Original: https://skiddle.id/about/\n- License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Credit "Laurensius Jeffrey (Skiddle)" and link to the original.\n\n---\n\n'));
+    assert.ok(md.endsWith('Hi.\n'));
+  });
 
+  it('makes the home page’s Markdown path /index.md, others /<key>.md', () => {
+    assert.equal(pageMarkdownPath('home'), '/index.md');
+    assert.equal(pageMarkdownPath('about'), '/about.md');
+  });
   it('keeps each entry on one line', () => {
     assert.match(txt, /- \[Lab Notes\]\(https:\/\/skiddle\.id\/series\/lab-notes\/\): Weekly notes\n/);
   });

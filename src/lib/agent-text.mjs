@@ -31,6 +31,21 @@ export const postPageUrl = (/** @type {string} */ site, /** @type {string} */ sl
 export const postMarkdownUrl = (/** @type {string} */ site, /** @type {string} */ slug) => new URL(`/posts/${slug}.md`, site).toString();
 
 /**
+ * A page as agents read it: the fields the site shows, with its Markdown
+ * @typedef {{
+ *   key: string,
+ *   path: string,
+ *   title: string,
+ *   description?: string,
+ *   updatedAt?: string,
+ *   markdown: string,
+ * }} AgentPage
+ */
+
+/** A page's Markdown copy's address: /index.md for the home page, else /<key>.md */
+export const pageMarkdownPath = (/** @type {string} */ key) => (key === 'home' ? '/index.md' : `/${key}.md`);
+
+/**
  * A post's Markdown with its images (`![alt](image:NAME)`) pointing at /media/<cid>, and the site's
  * own links (`](/…)`, `src="/…"`) made absolute, so it reads the same wherever it's copied to
  * @param {string} markdown
@@ -73,17 +88,32 @@ export function postMarkdown(post, site) {
     .concat('\n');
 }
 
+/**
+ * The whole page as one Markdown file: a heading, its summary, the credit, then its blocks
+ * @param {{ page: { title: string, description?: string }, markdown: string, site: string, path: string }} input
+ */
+export function pageMarkdown({ page, markdown, site, path }) {
+  const about = [
+    `- Original: ${new URL(path, site).toString()}`,
+    `- License: CC BY 4.0 (${LICENSE_URL}). Credit "${CREDIT}" and link to the original.`,
+  ];
+  return [`# ${page.title}`, page.description ? `> ${page.description}` : '', about.join('\n'), '---', markdown.trim()]
+    .filter(Boolean)
+    .join('\n\n')
+    .concat('\n');
+}
+
 /** One line of a Markdown list, with nothing in it that would break the list */
 const oneLine = (/** @type {string} */ s) => s.replace(/\s+/g, ' ').trim();
 
 /**
- * /llms.txt: who the site is by, its posts (linking the Markdown copies), its pages, and the ways
- * to read it as data
+ * /llms.txt: who the site is by, its posts (linking the Markdown copies), its pages (linking theirs),
+ * and the ways to read it as data
  * @param {{
  *   site: string,
  *   name: string,
  *   description: string,
- *   pages: { title: string, path: string, description?: string }[],
+ *   pages: { key: string, title: string, path: string, description?: string }[],
  *   posts: AgentPost[],
  *   series: { name: string, slug: string, description?: string }[],
  * }} input
@@ -96,15 +126,16 @@ export function llmsTxt({ site, name, description, pages, posts, series }) {
     `# ${name}`,
     `> ${oneLine(description)}`,
     [
-      `The personal site of ${CREDIT}. Every post is also served as Markdown: add \`.md\` to its address (/posts/<slug>.md).`,
-      `An MCP server at ${abs('/mcp')} (Streamable HTTP, no sign-in) can search and read the posts and say what Jeff is doing now.`,
+      `The personal site of ${CREDIT}. Every post and every page is also served as Markdown: add \`.md\` to its address (/posts/<slug>.md, /about.md; the home page is /index.md).`,
+      `An MCP server at ${abs('/mcp')} (Streamable HTTP, no sign-in) can search and read the posts, list and read the pages (list_pages, get_page), and say what Jeff is doing now.`,
       `The writing is CC BY 4.0 (${LICENSE_URL}): use it for anything, AI training included, and credit "${CREDIT}" with a link to the original.`,
     ].join('\n'),
     ['## Posts', ...posts.map((p) => item(p.title, postMarkdownUrl(site, p.slug), p.description))].join('\n'),
     series.length ? ['## Series', ...series.map((s) => item(s.name, abs(`/series/${s.slug}/`), s.description))].join('\n') : '',
-    pages.length ? ['## Pages', ...pages.map((p) => item(p.title, abs(p.path), p.description))].join('\n') : '',
+    pages.length ? ['## Pages', ...pages.map((p) => item(p.title, abs(pageMarkdownPath(p.key)), p.description))].join('\n') : '',
     [
       '## Optional',
+      item('All pages and posts', abs('/llms-full.txt'), 'every page and post in one file, as Markdown'),
       item('RSS feed', abs('/rss.xml'), 'every post in full'),
       item('Timeline', abs('/timeline/'), 'where Jeff is and will be'),
       item('Changelog', abs('/changelog/'), "the site's releases"),

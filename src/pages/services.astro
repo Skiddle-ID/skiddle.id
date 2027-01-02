@@ -1,6 +1,7 @@
 ---
 import Shell from '../layouts/shell.astro';
 import Blocks from '../components/blocks/blocks.astro';
+import { pageMarkdownPath } from '~/lib/agent-text.mjs';
 import { CONTENT_PAGES } from '~/data/list-pages';
 import { blockPage } from '~/lib/block-page';
 import { PAGES_CACHE } from '~/lib/page-content';
@@ -42,7 +43,7 @@ const jsonLd = services.length > 0 && {
 };
 ---
 
-<Shell title={`${page.title} — Skiddle`} description={page.description || undefined} image={page.card && `/media/${page.card}`}>
+<Shell title={`${page.title} — Skiddle`} description={page.description || undefined} image={page.card && `/media/${page.card}`} markdown={new URL(pageMarkdownPath('services'), Astro.site).toString()}>
   {jsonLd && <script type="application/ld+json" set:html={scriptJson(jsonLd)} />}
   <Blocks page={page} data={data} preview={preview} />
 </Shell>
